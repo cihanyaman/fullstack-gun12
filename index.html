@@ -42,6 +42,7 @@
               (not) => `
                 <li>
                   ${not.metin}
+                  <button onclick="notDuzenle(${not.id}, '${not.metin.replace(/'/g, "\\'")}')">Düzenle</button>
                   <button onclick="notSil(${not.id})">Sil</button>
                 </li>
               `,
@@ -93,6 +94,30 @@
             throw new Error(hataVeri.hata || "Not silinemedi!");
           }
 
+          notlariGetir();
+        } catch (hata) {
+          hataP.textContent = hata.message;
+        }
+      }
+
+      async function notDuzenle(id, eskiMetin) {
+        hataP.textContent = "";
+
+        const yeniMetin = prompt("Notu düzenle: ", eskiMetin);
+        // Kullanıcı İptal'e bastıysa veya boş bıraktıysa hiçbir şey yapma
+        if (yeniMetin === null || yeniMetin.trim() === "") return;
+
+        try {
+          const cevap = await fetch(`${API_URL}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ metin: yeniMetin.trim() }),
+          });
+
+          if (!cevap.ok) {
+            const hataVeri = await cevap.json();
+            throw new Error(hataVeri.hata || "Not güncellenemedi!");
+          }
           notlariGetir();
         } catch (hata) {
           hataP.textContent = hata.message;

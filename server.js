@@ -50,6 +50,25 @@ app.delete("/api/notlar/:id", (req, res) => {
   res.json({ mesaj: "Not silindi", silinenNot });
 });
 
+app.put("/api/notlar/:id", (req, res) => {
+  const guncellenecekId = Number(req.params.id);
+  const { metin } = req.body || {};
+
+  if (!metin || metin.trim() === "") {
+    return res.status(400).json({ hata: "Yeni not metni boş olamaz!" });
+  }
+
+  const indeks = notlar.findIndex((not) => not.id === guncellenecekId);
+
+  // Eğer bu ID'ye sahip bir not yoksa (404 Not Found)
+  if (indeks === -1) {
+    return res.status(404).json({ hata: "Güncellenecek not bulunamadı!" });
+  }
+
+  notlar[indeks].metin = metin.trim();
+  res.json(notlar[indeks]);
+});
+
 // Sunucuyu başlat
 app.listen(PORT, () => {
   console.log(`Express sunucusu çalışıyor: http://localhost:${PORT}`);
