@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>12. Gün: Express Notlarım</title>
+  </head>
+  <body>
+    <h1>Express.js Notlar API</h1>
+
+    <form id="notForm">
+      <input
+        type="text"
+        id="notInput"
+        placeholder="Yeni bir not yaz..."
+        required
+      />
+      <button type="submit">Ekle</button>
+    </form>
+
+    <p id="hata" style="color: red"></p>
+    <ul id="notListesi"></ul>
+
+    <script>
+      const API_URL = "/api/notlar";
+      const notForm = document.getElementById("notForm");
+      const notInput = document.getElementById("notInput");
+      const notListesi = document.getElementById("notListesi");
+      const hataP = document.getElementById("hata");
+
+      // 1. Notları Backend'den çek ve ekrana bas (GET)
+      async function notlariGetir() {
+        try {
+          const cevap = await fetch(API_URL);
+          if (!cevap.ok) {
+            throw new Error("Notlar alınamadı!");
+          }
+
+          const notlar = await cevap.json();
+          notListesi.innerHTML = notlar
+            .map(
+              (not) => `
+                <li>
+                  ${not.metin}
+                  <button onclick="notSil(${not.id})">Sil</button>
+                </li>
+              `,
+            )
+            .join("");
+        } catch (hata) {
+          hataP.textContent = hata.message;
+        }
+      }
+
+      // 2. Form gönderilince Backend'e yeni not ekle (POST)
+      notForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hataP.textContent = "";
+
+        const metin = notInput.value.trim();
+        if (!metin) return;
+
+        try {
+          const cevap = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ metin }),
+          });
+
+          if (!cevap.ok) {
+            const hataVeri = await cevap.json();
+            throw new Error(hataVeri.hata || "Not eklenemedi!");
+          }
+
+          notInput.value = "";
+          notlariGetir();
+        } catch (hata) {
+          hataP.textContent = hata.message;
+        }
+      });
+
+      // 3. Notu ID'sine göre Backend'den sil (DELETE)
+      async function notSil(id) {
+        hataP.textContent = "";
+
+        try {
+          const cevap = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE",
+          });
+
+          if (!cevap.ok) {
+            const hataVeri = await cevap.json();
+            throw new Error(hataVeri.hata || "Not silinemedi!");
+          }
+
+          notlariGetir();
+        } catch (hata) {
+          hataP.textContent = hata.message;
+        }
+      }
+
+      // Sayfa ilk açıldığında notları getir
+      notlariGetir();
+    </script>
+  </body>
+</html>
