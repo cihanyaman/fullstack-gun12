@@ -5,6 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Express.js Notlarım</title>
     <style>
+      /* Açık Mod Renk Değişkenleri */
+      :root {
+        --bg: #f1f5f9;
+        --card-bg: #ffffff;
+        --text: #1e293b;
+        --heading: #0f172a;
+        --border: #cbd5e1;
+        --item-bg: #f8fafc;
+        --item-border: #e2e8f0;
+        --item-hover: #f1f5f9;
+        --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        --input-bg: #ffffff;
+        --toggle-bg: #e2e8f0;
+        --toggle-text: #1e293b;
+      }
+
+      /* Karanlık Mod Renk Değişkenleri */
+      body.dark {
+        --bg: #0f172a;
+        --card-bg: #1e293b;
+        --text: #e2e8f0;
+        --heading: #f8fafc;
+        --border: #475569;
+        --item-bg: #0f172a;
+        --item-border: #334155;
+        --item-hover: #273549;
+        --shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        --input-bg: #0f172a;
+        --toggle-bg: #334155;
+        --toggle-text: #f8fafc;
+      }
+
       * {
         box-sizing: border-box;
         margin: 0;
@@ -14,30 +46,58 @@
       body {
         font-family:
           -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: #f1f5f9;
-        color: #1e293b;
+        background: var(--bg);
+        color: var(--text);
         min-height: 100vh;
         display: flex;
         justify-content: center;
         align-items: flex-start;
         padding: 48px 16px;
+        transition:
+          background-color 0.25s,
+          color 0.25s;
       }
 
       .container {
         width: 100%;
         max-width: 560px;
-        background: #ffffff;
+        background: var(--card-bg);
         border-radius: 16px;
         padding: 32px;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        box-shadow: var(--shadow);
+        transition:
+          background-color 0.25s,
+          box-shadow 0.25s;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
       }
 
       h1 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
         font-weight: 700;
-        color: #0f172a;
-        margin-bottom: 20px;
-        text-align: center;
+        color: var(--heading);
+      }
+
+      .theme-toggle {
+        background: var(--toggle-bg);
+        color: var(--toggle-text);
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .theme-toggle:hover {
+        opacity: 0.85;
       }
 
       #notForm {
@@ -49,18 +109,42 @@
       #notInput {
         flex: 1;
         padding: 12px 14px;
-        border: 1.5px solid #cbd5e1;
+        background: var(--input-bg);
+        color: var(--text);
+        border: 1.5px solid var(--border);
         border-radius: 10px;
         font-size: 0.95rem;
         outline: none;
         transition:
           border-color 0.2s,
-          box-shadow 0.2s;
+          box-shadow 0.2s,
+          background-color 0.25s;
       }
 
       #notInput:focus {
         border-color: #4f46e5;
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+      }
+
+      #aramaInput {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--input-bg);
+        color: var(--text);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.9rem;
+        margin-bottom: 14px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          background-color 0.25s;
+      }
+
+      #aramaInput:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
       }
 
       button {
@@ -90,7 +174,7 @@
       }
 
       #hata {
-        color: #dc2626;
+        color: #ef4444;
         font-size: 0.875rem;
         min-height: 20px;
         margin-bottom: 12px;
@@ -108,8 +192,8 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: var(--item-bg);
+        border: 1px solid var(--item-border);
         border-radius: 10px;
         padding: 12px 14px;
         transition:
@@ -118,8 +202,18 @@
       }
 
       #notListesi li:hover {
-        background: #f1f5f9;
-        border-color: #cbd5e1;
+        background: var(--item-hover);
+        border-color: var(--border);
+      }
+
+      #notListesi li.bos-durum {
+        justify-content: center;
+        color: var(--text);
+        opacity: 0.65;
+        padding: 18px 14px;
+        font-size: 0.9rem;
+        background: transparent;
+        border-style: dashed;
       }
 
       .not-metin {
@@ -157,7 +251,12 @@
   </head>
   <body>
     <div class="container">
-      <h1>Express.js Notlar API</h1>
+      <div class="header">
+        <h1>Express.js Notlar API</h1>
+        <button id="themeToggle" class="theme-toggle" type="button">
+          🌙 Karanlık Mod
+        </button>
+      </div>
 
       <form id="notForm">
         <input
@@ -169,6 +268,8 @@
         <button type="submit">Ekle</button>
       </form>
 
+      <input type="search" id="aramaInput" placeholder="🔍 Notlarda ara..." />
+
       <p id="hata"></p>
       <ul id="notListesi"></ul>
     </div>
@@ -177,10 +278,66 @@
       const API_URL = "/api/notlar";
       const notForm = document.getElementById("notForm");
       const notInput = document.getElementById("notInput");
+      const aramaInput = document.getElementById("aramaInput");
       const notListesi = document.getElementById("notListesi");
       const hataP = document.getElementById("hata");
+      const themeToggle = document.getElementById("themeToggle");
 
-      // 1. Notları Backend'den çek ve ekrana bas (GET)
+      let tumNotlar = []; // Tüm notları hafızada tutar
+
+      // Tema Ayarı (localStorage ile hatırla)
+      function temaUygula(karanlikMi) {
+        document.body.classList.toggle("dark", karanlikMi);
+        themeToggle.textContent = karanlikMi
+          ? "☀️ Aydınlık Mod"
+          : "🌙 Karanlık Mod";
+      }
+
+      const kayitliTema = localStorage.getItem("tema");
+      temaUygula(kayitliTema === "dark");
+
+      themeToggle.addEventListener("click", () => {
+        const karanlikMi = !document.body.classList.contains("dark");
+        temaUygula(karanlikMi);
+        localStorage.setItem("tema", karanlikMi ? "dark" : "light");
+      });
+
+      // Listeyi arama metnine göre filtreleyip ekrana basar
+      function notlariListele() {
+        const aranan = aramaInput.value.trim().toLowerCase();
+
+        const filtrelenmis = tumNotlar.filter((not) =>
+          not.metin.toLowerCase().includes(aranan),
+        );
+
+        if (filtrelenmis.length === 0) {
+          notListesi.innerHTML = `<li class="bos-durum">${
+            aranan
+              ? "Aramayla eşleşen not bulunamadı."
+              : "Henüz hiç not eklenmemiş."
+          }</li>`;
+          return;
+        }
+
+        notListesi.innerHTML = filtrelenmis
+          .map(
+            (not) => `
+              <li>
+                <span class="not-metin">${not.metin}</span>
+                <div class="butonlar">
+                  <button class="btn-duzenle" onclick="notDuzenle(${not.id}, '${not.metin.replace(/'/g, "\\'")}')">Düzenle</button>
+                  <button class="btn-sil" onclick="notSil(${not.id})">Sil</button>
+                </div>
+              </li>
+            `,
+          )
+          .join("");
+      }
+
+      // Arama kutusuna her harf yazıldığında anlık filtrele
+      aramaInput.addEventListener("input", notlariListele);
+
+      // 1. Notları Backend'den çek ve listeyi güncelle (GET)
       async function notlariGetir() {
         try {
           const cevap = await fetch(API_URL);
@@ -188,20 +345,8 @@
             throw new Error("Notlar alınamadı!");
           }
 
-          const notlar = await cevap.json();
-          notListesi.innerHTML = notlar
-            .map(
-              (not) => `
-                <li>
-                  <span class="not-metin">${not.metin}</span>
-                  <div class="butonlar">
-                    <button class="btn-duzenle" onclick="notDuzenle(${not.id}, '${not.metin.replace(/'/g, "\\'")}')">Düzenle</button>
-                    <button class="btn-sil" onclick="notSil(${not.id})">Sil</button>
-                  </div>
-                </li>
-              `,
-            )
-            .join("");
+          tumNotlar = await cevap.json();
+          notlariListele();
         } catch (hata) {
           hataP.textContent = hata.message;
         }
@@ -272,6 +417,7 @@
             const hataVeri = await cevap.json();
             throw new Error(hataVeri.hata || "Not güncellenemedi!");
           }
+
           notlariGetir();
         } catch (hata) {
           hataP.textContent = hata.message;
