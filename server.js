@@ -34,7 +34,15 @@ let notlar = notlariYukle();
 
 // 1. Tüm notları listele (GET /api/notlar)
 app.get("/api/notlar", (req, res) => {
-  res.json(notlar);
+  const arama = (req.query.q || "").trim().toLowerCase();
+  if (!arama) {
+    return res.json(notlar);
+  }
+
+  const filtrelenmis = notlar.filter((not) =>
+    not.metin.toLowerCase().includes(arama),
+  );
+  res.json(filtrelenmis);
 });
 
 // 2. Yeni not ekle (POST /api/notlar)

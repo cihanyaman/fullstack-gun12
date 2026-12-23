@@ -283,8 +283,6 @@
       const hataP = document.getElementById("hata");
       const themeToggle = document.getElementById("themeToggle");
 
-      let tumNotlar = []; // Tüm notları hafızada tutar
-
       // Tema Ayarı (localStorage ile hatırla)
       function temaUygula(karanlikMi) {
         document.body.classList.toggle("dark", karanlikMi);
@@ -302,15 +300,9 @@
         localStorage.setItem("tema", karanlikMi ? "dark" : "light");
       });
 
-      // Listeyi arama metnine göre filtreleyip ekrana basar
-      function notlariListele() {
-        const aranan = aramaInput.value.trim().toLowerCase();
-
-        const filtrelenmis = tumNotlar.filter((not) =>
-          not.metin.toLowerCase().includes(aranan),
-        );
-
-        if (filtrelenmis.length === 0) {
+      // Listeyi doğrudan ekrana basar (filtreleme artık backend'de!)
+      function notlariEkranaBas(notlar, aranan = "") {
+        if (notlar.length === 0) {
           notListesi.innerHTML = `<li class="bos-durum">${
             aranan
               ? "Aramayla eşleşen not bulunamadı."
@@ -319,7 +311,7 @@
           return;
         }
 
-        notListesi.innerHTML = filtrelenmis
+        notListesi.innerHTML = notlar
           .map(
             (not) => `
               <li>
@@ -334,23 +326,29 @@
           .join("");
       }
 
-      // Arama kutusuna her harf yazıldığında anlık filtrele
-      aramaInput.addEventListener("input", notlariListele);
-
-      // 1. Notları Backend'den çek ve listeyi güncelle (GET)
+      // 1. Notları Backend'den çek (varsa ?q= parametresi ile)
       async function notlariGetir() {
         try {
-          const cevap = await fetch(API_URL);
+          hataP.textContent = "";
+          const aranan = aramaInput.value.trim();
+          const url = aranan
+            ? `${API_URL}?q=${encodeURIComponent(aranan)}`
+            : API_URL;
+
+          const cevap = await fetch(url);
           if (!cevap.ok) {
             throw new Error("Notlar alınamadı!");
           }
 
-          tumNotlar = await cevap.json();
-          notlariListele();
+          const notlar = await cevap.json();
+          notlariEkranaBas(notlar, aranan);
         } catch (hata) {
           hataP.textContent = hata.message;
         }
       }
+
+      // Arama kutusuna yazıldığında backend'e sor
+      aramaInput.addEventListener("input", notlariGetir);
 
       // 2. Form gönderilince Backend'e yeni not ekle (POST)
       notForm.addEventListener("submit", async (e) => {
