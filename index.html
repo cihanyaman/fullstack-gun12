@@ -3,23 +3,175 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>12. Gün: Express Notlarım</title>
+    <title>Express.js Notlarım</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f1f5f9;
+        color: #1e293b;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 48px 16px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 560px;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      #notForm {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      #notInput {
+        flex: 1;
+        padding: 12px 14px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      #notInput:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+
+      button {
+        border: none;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.1s,
+          opacity 0.2s,
+          background-color 0.2s;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      #notForm button[type="submit"] {
+        background: #4f46e5;
+        color: #ffffff;
+        padding: 12px 20px;
+      }
+
+      #notForm button[type="submit"]:hover {
+        background: #4338ca;
+      }
+
+      #hata {
+        color: #dc2626;
+        font-size: 0.875rem;
+        min-height: 20px;
+        margin-bottom: 12px;
+      }
+
+      #notListesi {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      #notListesi li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        transition:
+          background-color 0.2s,
+          border-color 0.2s;
+      }
+
+      #notListesi li:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+      }
+
+      .not-metin {
+        flex: 1;
+        word-break: break-word;
+        line-height: 1.4;
+      }
+
+      .butonlar {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .btn-duzenle {
+        background: #fef3c7;
+        color: #b45309;
+        padding: 6px 12px;
+      }
+
+      .btn-duzenle:hover {
+        background: #fde68a;
+      }
+
+      .btn-sil {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 6px 12px;
+      }
+
+      .btn-sil:hover {
+        background: #fecaca;
+      }
+    </style>
   </head>
   <body>
-    <h1>Express.js Notlar API</h1>
+    <div class="container">
+      <h1>Express.js Notlar API</h1>
 
-    <form id="notForm">
-      <input
-        type="text"
-        id="notInput"
-        placeholder="Yeni bir not yaz..."
-        required
-      />
-      <button type="submit">Ekle</button>
-    </form>
+      <form id="notForm">
+        <input
+          type="text"
+          id="notInput"
+          placeholder="Yeni bir not yaz..."
+          required
+        />
+        <button type="submit">Ekle</button>
+      </form>
 
-    <p id="hata" style="color: red"></p>
-    <ul id="notListesi"></ul>
+      <p id="hata"></p>
+      <ul id="notListesi"></ul>
+    </div>
 
     <script>
       const API_URL = "/api/notlar";
@@ -41,9 +193,11 @@
             .map(
               (not) => `
                 <li>
-                  ${not.metin}
-                  <button onclick="notDuzenle(${not.id}, '${not.metin.replace(/'/g, "\\'")}')">Düzenle</button>
-                  <button onclick="notSil(${not.id})">Sil</button>
+                  <span class="not-metin">${not.metin}</span>
+                  <div class="butonlar">
+                    <button class="btn-duzenle" onclick="notDuzenle(${not.id}, '${not.metin.replace(/'/g, "\\'")}')">Düzenle</button>
+                    <button class="btn-sil" onclick="notSil(${not.id})">Sil</button>
+                  </div>
                 </li>
               `,
             )
@@ -100,11 +254,11 @@
         }
       }
 
+      // 4. Notu ID'sine göre Backend'de güncelle (PUT)
       async function notDuzenle(id, eskiMetin) {
         hataP.textContent = "";
 
-        const yeniMetin = prompt("Notu düzenle: ", eskiMetin);
-        // Kullanıcı İptal'e bastıysa veya boş bıraktıysa hiçbir şey yapma
+        const yeniMetin = prompt("Notu düzenle:", eskiMetin);
         if (yeniMetin === null || yeniMetin.trim() === "") return;
 
         try {
