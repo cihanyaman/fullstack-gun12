@@ -1,19 +1,36 @@
 const express = require("express");
 const cors = require("cors");
+const fs = require("fs");
+const path = require("path");
 
 const app = express();
 const PORT = 3000;
+const DOSYA_YOLU = path.join(__dirname, "notlar.json");
 
 // Middleware'ler (Rotalardan ÖNCE tanımlanmalı)
 app.use(cors());
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// Geçici veritabanımız
-let notlar = [
-  { id: 1, metin: "Express.js kurulumu tamamlandı" },
-  { id: 2, metin: "CORS mantığı öğrenildi" },
-];
+//Dosyadan notları oku
+function notlariYukle() {
+  if (!fs.existsSync(DOSYA_YOLU)) {
+    return [
+      { id: 1, metin: "Express.js kurulumu tamamlandı." },
+      { id: 2, metin: "CORS mantığı öğrenildi." },
+    ];
+  }
+  const veri = fs.readFileSync(DOSYA_YOLU, "utf-8");
+  return JSON.parse(veri);
+}
+
+// Notları dosyaya kaydet.
+function notlariKaydet() {
+  fs.writeFileSync(DOSYA_YOLU, JSON.stringify(notlar, null, 2), "utf-8");
+}
+
+//Sunucu başlarken notları yükle
+let notlar = notlariYukle();
 
 // 1. Tüm notları listele (GET /api/notlar)
 app.get("/api/notlar", (req, res) => {
@@ -34,6 +51,7 @@ app.post("/api/notlar", (req, res) => {
   };
 
   notlar.push(yeniNot);
+  notlariKaydet(); //Dosyaya kaydet.
   res.status(201).json(yeniNot);
 });
 
@@ -47,9 +65,11 @@ app.delete("/api/notlar/:id", (req, res) => {
   }
 
   const silinenNot = notlar.splice(indeks, 1)[0];
+  notlariKaydet();
   res.json({ mesaj: "Not silindi", silinenNot });
 });
 
+//4. Not güncelle (PUT /api/notlar/:id)
 app.put("/api/notlar/:id", (req, res) => {
   const guncellenecekId = Number(req.params.id);
   const { metin } = req.body || {};
@@ -66,6 +86,7 @@ app.put("/api/notlar/:id", (req, res) => {
   }
 
   notlar[indeks].metin = metin.trim();
+  notlariKaydet();
   res.json(notlar[indeks]);
 });
 
