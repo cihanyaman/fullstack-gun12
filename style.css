@@ -1,0 +1,254 @@
+/* Açık Mod Renk Değişkenleri */
+:root {
+  --bg: #f1f5f9;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --heading: #0f172a;
+  --border: #cbd5e1;
+  --item-bg: #f8fafc;
+  --item-border: #e2e8f0;
+  --item-hover: #f1f5f9;
+  --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  --input-bg: #ffffff;
+  --toggle-bg: #e2e8f0;
+  --toggle-text: #1e293b;
+}
+
+/* Karanlık Mod Renk Değişkenleri */
+body.dark {
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text: #e2e8f0;
+  --heading: #f8fafc;
+  --border: #475569;
+  --item-bg: #0f172a;
+  --item-border: #334155;
+  --item-hover: #273549;
+  --shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  --input-bg: #0f172a;
+  --toggle-bg: #334155;
+  --toggle-text: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 16px;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.container {
+  width: 100%;
+  max-width: 560px;
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: var(--shadow);
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.theme-toggle {
+  background: var(--toggle-bg);
+  color: var(--toggle-text);
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+  opacity: 0.85;
+}
+
+#notForm {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#notInput {
+  flex: 1;
+  padding: 12px 14px;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.25s;
+}
+
+#notInput:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+#aramaInput {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.25s;
+}
+
+#aramaInput:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.1s,
+    opacity 0.2s,
+    background-color 0.2s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+#notForm button[type="submit"] {
+  background: #4f46e5;
+  color: #ffffff;
+  padding: 12px 20px;
+}
+
+#notForm button[type="submit"]:hover {
+  background: #4338ca;
+}
+
+#hata {
+  color: #ef4444;
+  font-size: 0.875rem;
+  min-height: 20px;
+  margin-bottom: 12px;
+}
+
+#notListesi {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#notListesi li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--item-bg);
+  border: 1px solid var(--item-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+#notListesi li:hover {
+  background: var(--item-hover);
+  border-color: var(--border);
+}
+
+#notListesi li.bos-durum {
+  justify-content: center;
+  color: var(--text);
+  opacity: 0.65;
+  padding: 18px 14px;
+  font-size: 0.9rem;
+  background: transparent;
+  border-style: dashed;
+}
+
+.not-icerik {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.not-metin {
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.not-tarih {
+  font-size: 0.75rem;
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.butonlar {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-duzenle {
+  background: #fef3c7;
+  color: #b45309;
+  padding: 6px 12px;
+}
+
+.btn-duzenle:hover {
+  background: #fde68a;
+}
+
+.btn-sil {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 6px 12px;
+}
+
+.btn-sil:hover {
+  background: #fecaca;
+}
