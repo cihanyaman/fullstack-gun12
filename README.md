@@ -31,6 +31,7 @@ fullstack-staj-gun12/
 - **Karanlık Mod (Dark Mode):** CSS değişkenleri (`:root` / `body.dark`) ile oluşturulan tema geçişi. Seçilen tema **`localStorage`** üzerinde saklanır ve sayfa yenilendiğinde korunur.
 - **Modern Arayüz:** Tek sayfalık (`index.html`) kart yapısı, odaklanabilir input alanları, hover efektleri, boş durum mesajları ve işlem bazlı renk kodlu butonlar (**Ekle**, **Düzenle**, **Sil**).
 - **Statik Dosya Sunumu & CORS:** `express.static` ile frontend arayüzü doğrudan sunucu üzerinden yayınlanır ve CORS desteği aktif durumdadır.
+-**Not Sabitleme (PATCH /api/notlar/:id/pin): Önemli notların is_pinned durumunu (0 / 1) değiştirerek en üstte sabitler veya sabitlemeyi kaldırır. Sabitlenen notlar arayüzde görsel olarak vurgulanır.
 
 ## Kullanılan Teknolojiler
 
