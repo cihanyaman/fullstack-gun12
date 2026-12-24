@@ -92,8 +92,17 @@ async function notlariGetir() {
   }
 }
 
-// Arama kutusuna yazıldığında backend'e sor
-aramaInput.addEventListener("input", notlariGetir);
+// Bir fonksiyonu, çağrılar arasında belirli bir süre geçtikten sonra çalıştırır
+function debounce(fn, beklemeMs = 300) {
+  let zamanlayici;
+  return (...args) => {
+    clearTimeout(zamanlayici);
+    zamanlayici = setTimeout(() => fn(...args), beklemeMs);
+  };
+}
+
+// Arama kutusuna yazmayı bıraktıktan 300ms sonra backend'e sor
+aramaInput.addEventListener("input", debounce(notlariGetir, 300));
 
 // 2. Form gönderilince Backend'e yeni not ekle (POST)
 notForm.addEventListener("submit", async (e) => {
