@@ -9,6 +9,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS notlar (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     metin TEXT NOT NULL,
+    is_pinned INTEGER DEFAULT 0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT
   )
@@ -26,6 +27,10 @@ if (!sutunlar.some((s) => s.name === "created_at")) {
 
 if (!sutunlar.some((s) => s.name === "updated_at")) {
   db.exec(`ALTER TABLE notlar ADD COLUMN updated_at TEXT`);
+}
+
+if (!sutunlar.some((s) => s.name === "is_pinned")) {
+  db.exec(`ALTER TABLE notlar ADD COLUMN is_pinned INTEGER DEFAULT 0`);
 }
 
 // Eğer tablo tamamen boşsa 2 örnek not ekle

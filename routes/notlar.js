@@ -7,12 +7,16 @@ router.get("/", (req, res) => {
   const arama = (req.query.q || "").trim();
 
   if (!arama) {
-    const notlar = db.prepare("SELECT * FROM notlar ORDER BY id DESC").all();
+    const notlar = db
+      .prepare("SELECT * FROM notlar ORDER BY is_pinned DESC,id DESC")
+      .all();
     return res.json(notlar);
   }
 
   const notlar = db
-    .prepare("SELECT * FROM notlar WHERE metin LIKE ? ORDER BY id DESC")
+    .prepare(
+      "SELECT * FROM notlar WHERE metin LIKE ? ORDER BY is_pinned DESC, id DESC",
+    )
     .all(`%${arama}%`);
 
   res.json(notlar);
@@ -79,6 +83,24 @@ router.put("/:id", (req, res) => {
     .prepare("SELECT * FROM notlar WHERE id = ?")
     .get(guncellenecekId);
 
+  res.json(guncelNot);
+});
+
+// 5. Notu sabitle veya sabitlemeyi kaldır (PATCH /api/notlar/:id/pin)
+router.patch("/:id/pin", (req, res) => {
+  const id = Number(req.params.id);
+  const not = db.prepare("SELECT * FROM notlar WHERE id = ?").get(id);
+
+  if (!not) {
+    return res.status(404).json({ hata: "Sabitlenecek not bulunamadı!" });
+  }
+
+  // 0 ise 1 yap, 1 ise 0 yap
+  const yeniDurum = not.is_pinned ? 0 : 1;
+
+  db.prepare("UPDATE notlar SET is_pinned = ? WHERE id = ?").run(yeniDurum, id);
+
+  const guncelNot = db.prepare("SELECT * FROM notlar WHERE id = ?").get(id);
   res.json(guncelNot);
 });
 

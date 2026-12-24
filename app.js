@@ -47,9 +47,9 @@ function notlariEkranaBas(notlar, aranan = "") {
   notListesi.innerHTML = notlar
     .map(
       (not) => `
-        <li>
+        <li class="${not.is_pinned ? "pinned" : ""}">
           <div class="not-icerik">
-            <span class="not-metin">${not.metin}</span>
+            <span class="not-metin">${not.is_pinned ? "📌 " : ""}${not.metin}</span>
             ${
               not.created_at
                 ? `<span class="not-tarih">🕒 ${tarihFormatla(not.created_at)}${
@@ -61,6 +61,9 @@ function notlariEkranaBas(notlar, aranan = "") {
             }
           </div>
           <div class="butonlar">
+            <button class="btn-pin" onclick="notSabitle(${not.id})" title="${
+              not.is_pinned ? "Sabitlemeyi kaldır" : "Sabitle"
+            }">${not.is_pinned ? "📍" : "📌"}</button>
             <button class="btn-duzenle" onclick="notDuzenle(${not.id}, '${not.metin.replace(/'/g, "\\'")}')">Düzenle</button>
             <button class="btn-sil" onclick="notSil(${not.id})">Sil</button>
           </div>
@@ -156,6 +159,26 @@ async function notDuzenle(id, eskiMetin) {
     if (!cevap.ok) {
       const hataVeri = await cevap.json();
       throw new Error(hataVeri.hata || "Not güncellenemedi!");
+    }
+
+    notlariGetir();
+  } catch (hata) {
+    hataP.textContent = hata.message;
+  }
+}
+
+// 5. Notu sabitle veya sabitlemeyi kaldır (PATCH)
+async function notSabitle(id) {
+  hataP.textContent = "";
+
+  try {
+    const cevap = await fetch(`${API_URL}/${id}/pin`, {
+      method: "PATCH",
+    });
+
+    if (!cevap.ok) {
+      const hataVeri = await cevap.json();
+      throw new Error(hataVeri.hata || "Sabitleme işlemi başarısız!");
     }
 
     notlariGetir();

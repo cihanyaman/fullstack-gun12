@@ -252,3 +252,20 @@ button:active {
 .btn-sil:hover {
   background: #fecaca;
 }
+
+/* Sabitlenmiş not görünümü */
+#notListesi li.pinned {
+  border-color: #4f46e5;
+  border-left: 4px solid #4f46e5;
+  background: var(--item-hover);
+}
+
+.btn-pin {
+  background: #e0e7ff;
+  color: #3730a3;
+  padding: 6px 10px;
+}
+
+.btn-pin:hover {
+  background: #c7d2fe;
+}
